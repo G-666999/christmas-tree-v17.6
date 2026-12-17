@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Tree v17.6 · Merry Christmas</title>
+<style>
+  /* ===== 基础与背景 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #070c1f 0%, #101c3d 55%, #1b2a52 100%);
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    position: relative;
+  }
+
+  /* 雪花画布铺满整页背景 */
+  #snow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ===== 标题 ===== */
+  header {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding: 0 1rem;
+  }
+
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    letter-spacing: 0.08em;
+    background: linear-gradient(90deg, #ffe9a8, #ffb347, #ffe9a8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 24px rgba(255, 200, 90, 0.25);
+  }
+
+  header p {
+    margin-top: 0.5rem;
+    font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+    color: #c8d4f0;
+    letter-spacing: 0.15em;
+  }
+
+  header p .tag {
+    display: inline-block;
+    margin-left: 0.4em;
+    padding: 0.1em 0.6em;
+    border: 1px solid rgba(255, 220, 150, 0.4);
+    border-radius: 999px;
+    color: #ffd98a;
+    font-size: 0.85em;
+  }
+
+  /* ===== 舞台与圣诞树 ===== */
+  .stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .tree {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: bottom center;
+    animation: sway 6s ease-in-out infinite;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(1.2deg); }
+  }
+
+  /* 树冠三层 */
+  .layer {
+    position: relative;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    background: linear-gradient(180deg, #2e9e57 0%, #1f7a3d 70%, #175c2e 100%);
+    margin-top: -18%;
+  }
+
+  .layer.l1 { width: clamp(110px, 26vw, 170px); aspect-ratio: 1 / 1; }
+  .layer.l2 { width: clamp(180px, 40vw, 250px); aspect-ratio: 1 / 1; }
+  .layer.l3 { width: clamp(250px, 56vw, 340px); aspect-ratio: 1 / 1; }
+
+  /* 装饰彩球 / 彩灯 */
+  .ornament {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .ball {
+    width: 14px;
+    height: 14px;
+    box-shadow: inset -2px -3px 4px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .bulb {
+    width: 10px;
+    height: 10px;
+    animation: twinkle 1.6s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  /* 顶部金星 */
+  .star {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    color: #ffd700;
+    text-shadow: 0 0 12px #ffdf5e, 0 0 28px rgba(255, 215, 0, 0.6);
+    animation: starPulse 2.4s ease-in-out infinite;
+    z-index: 4;
+  }
+
+  @keyframes starPulse {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+    50% { transform: translateX(-50%) scale(1.18); opacity: 1; }
+  }
+
+  /* 树干 */
+  .trunk {
+    width: clamp(36px, 8vw, 52px);
+    height: clamp(40px, 9vw, 56px);
+    background: linear-gradient(180deg, #7a4a26, #5a3418);
+    border-radius: 4px;
+    margin-top: -6px;
+  }
+
+  /* 地面雪 */
+  .ground {
+    width: min(560px, 90vw);
+    height: 34px;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.9) 0%, rgba(230,238,255,0.5) 60%, transparent 100%);
+    border-radius: 50%;
+    margin-top: -8px;
+  }
+
+  /* ===== 礼物盒 ===== */
+  .gifts {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(8px, 2vw, 18px);
+    z-index: 3;
+  }
+
+  .gift {
+    position: relative;
+    border-radius: 6px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .gift::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 18%;
+    height: 100%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .gift::after {
+    content: "";
+    position: absolute;
+    top: 38%;
+    left: 0;
+    width: 100%;
+    height: 18%;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .gift.g1 { width: clamp(46px, 12vw, 62px); height: clamp(40px, 10vw, 52px); background: #c0392b; }
+  .gift.g2 { width: clamp(38px, 10vw, 52px); height: clamp(32px, 8vw, 42px); background: #2980b9; }
+  .gift.g3 { width: clamp(42px, 11vw, 56px); height: clamp(36px, 9vw, 46px); background: #8e44ad; }
+
+  /* ===== 页脚版本 ===== */
+  footer {
+    position: relative;
+    z-index: 3;
+    margin-top: 1.2rem;
+    font-size: 0.8rem;
+    color: #8fa3cf;
+    letter-spacing: 0.12em;
+  }
+
+  @media (max-width: 480px) {
+    header { margin-bottom: 0.8rem; }
+    .ground { height: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<header>
+  <h1><span>Merry Christmas</span></h1>
+  <p><span>愿你被温柔与好运包围</span><span class="tag">v17.6</span></p>
+</header>
+
+<main class="stage">
+  <div class="tree" id="tree">
+    <div class="star">★</div>
+    <div class="layer l1" data-count="6"></div>
+    <div class="layer l2" data-count="11"></div>
+    <div class="layer l3" data-count="16"></div>
+    <div class="trunk"></div>
+  </div>
+  <div class="ground"></div>
+  <div class="gifts">
+    <div class="gift g1"></div>
+    <div class="gift g2"></div>
+    <div class="gift g3"></div>
+  </div>
+</main>
+
+<footer><span>christmas-tree-v17.6 · made with ❤</span></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== 装饰彩球与彩灯：在每层内随机分布 ===== */
+  var BALL_COLORS = ["#e74c3c", "#f1c40f", "#3498db", "#9b59b6", "#ff6fa5", "#ecf0f1"];
+  var BULB_COLORS = ["#ff5252", "#ffd740", "#40c4ff", "#b388ff", "#69f0ae", "#ff8a65"];
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  document.querySelectorAll(".layer").forEach(function (layer) {
+    var count = parseInt(layer.getAttribute("data-count"), 10) || 8;
+    for (var i = 0; i < count; i++) {
+      var isBulb = Math.random() < 0.45;
+      var el = document.createElement("span");
+      el.className = "ornament " + (isBulb ? "bulb" : "ball");
+
+      /* 三角形内靠下区域更宽，y 越大 x 允许范围越宽 */
+      var y = rand(28, 92);
+      var halfWidth = (y / 100) * 48;
+      var x = rand(-halfWidth, halfWidth) + 50;
+
+      el.style.left = x + "%";
+      el.style.top = y + "%";
+
+      var colorPool = isBulb ? BULB_COLORS : BALL_COLORS;
+      var color = colorPool[Math.floor(Math.random() * colorPool.length)];
+      if (isBulb) {
+        el.style.background = color;
+        el.style.boxShadow = "0 0 8px " + color + ", 0 0 14px " + color;
+        el.style.animationDelay = rand(0, 1.6).toFixed(2) + "s";
+        el.style.animationDuration = rand(1.2, 2.2).toFixed(2) + "s";
+      } else {
+        el.style.background = color;
+      }
+      layer.appendChild(el);
+    }
+  });
+
+  /* ===== 雪花飘落 ===== */
+  var canvas = document.getElementById("snow");
+  var ctx = canvas.getContext("2d");
+  var flakes = [];
+  var FLAKE_COUNT = 90;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initFlakes() {
+    flakes = [];
+    for (var i = 0; i < FLAKE_COUNT; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: rand(1.2, 3.6),
+        speed: rand(0.6, 1.8),
+        drift: rand(-0.4, 0.4),
+        opacity: rand(0.4, 0.95)
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ffffff";
+    flakes.forEach(function (f) {
+      ctx.globalAlpha = f.opacity;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      f.y += f.speed;
+      f.x += f.drift;
+
+      if (f.y > canvas.height + 4) { f.y = -4; f.x = Math.random() * canvas.width; }
+      if (f.x < -4) { f.x = canvas.width + 4; }
+      if (f.x > canvas.width + 4) { f.x = -4; }
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", function () { resize(); initFlakes(); });
+  resize();
+  initFlakes();
+  draw();
+})();
+</script>
+</body>
+</html>
